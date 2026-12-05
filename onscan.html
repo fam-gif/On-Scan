@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onscan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --primary:#1B3A3C; --ok:#7A9CA3; --bg:#E6F0EF; --card:#fff; --text:#295254; --muted:#6b7785; --line:#e3e7ec; --rd:#B91C2B;}
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Cairo","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--text); max-width:720px; margin:0 auto; padding-bottom:20px; }
+
+  .top-bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:10px; padding:12px 16px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .logo { height:auto; width:60px; border-radius:8px; }
+  .brand-name { flex:1; font-weight:700; font-size:20px; }
+  .lang-btn { border:1px solid var(--primary); background:transparent; color:var(--primary); border-radius:20px; padding:6px 14px; font-family:inherit; font-weight:600; cursor:pointer; }
+
+.hero {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hero h1,
+.hero p {
+    position: absolute;
+    z-index: 2;
+    left: 5%;
+    direction: ltr;
+    text-align: left;
+    width: 200px;
+    margin: 0;
+}
+
+.hero h1 {
+    top: 14px;
+    font-size: 18px;
+    color: var(--text);
+}
+
+.hero p {
+    top: 150px;
+    font-size: 10px;
+    color: var(--rd);
+}
+  .section-title { font-size:20px; margin:22px 16px 12px; }
+
+  .slider-wrap { position:relative; direction:ltr; padding:0 16px; }
+  .slider { overflow:hidden; border-radius:14px; }
+  .slides { display:flex; direction:ltr; transition:transform .4s ease; }
+  .slide { min-width:100%; }
+  .arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.95); box-shadow:0 2px 6px rgba(0,0,0,.15); font-size:22px; cursor:pointer; }
+  .prev { left:4px; }
+  .next { right:4px; }
+  .dots { display:flex; justify-content:center; gap:8px; margin-top:10px; }
+  .dot { width:9px; height:9px; border-radius:50%; border:none; background:var(--line); cursor:pointer; }
+  .dot.active { background:var(--primary); }
+
+  .offer-card, .product { position:relative; display:flex; gap:12px; padding:12px; background:var(--card); border:2px solid transparent; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); cursor:pointer; }
+  .offer-card img, .product img { width:96px; height:96px; object-fit:cover; border-radius:10px; flex-shrink:0; }
+  .product { margin:0 16px 12px; }
+  .info, .body { flex:1; min-width:0; }
+  h3 { font-size:17px; margin-bottom:4px; }
+  p { color:var(--muted); font-size:14px; line-height:1.5; }
+  .offer-price, .price { color:var(--primary); font-weight:700; margin-top:6px; }
+  .check { position:absolute; top:10px; inset-inline-end:10px; width:22px; height:22px; border:2px solid var(--line); border-radius:50%; background:#fff; }
+  .selected { border-color:var(--ok); }
+  .selected .check { background:var(--ok); border-color:var(--ok); }
+
+  .qty { display:inline-flex; align-items:center; gap:10px; margin-top:8px; direction:ltr; }
+  .qty-btn { width:32px; height:32px; border-radius:50%; border:none; background:var(--rd); color:#fff; font-size:18px; cursor:pointer; }
+  .qty-num { min-width:20px; text-align:center; font-weight:700; }
+
+  .summary { margin:0 16px; background:#fff; border-radius:14px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .line { display:flex; justify-content:space-between; gap:10px; padding:6px 0; font-size:15px; }
+  .totals { border-top:1px dashed var(--line); margin-top:8px; padding-top:8px; }
+  .grand { font-weight:700; font-size:17px; color:var(--primary); }
+  .order-btn { width:100%; margin-top:14px; padding:13px; border:none; border-radius:12px; background:var(--ok); color:#fff; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+  .order-btn:disabled { background:#b8c0c9; cursor:not-allowed; }
+  .empty, .msg { text-align:center; color:var(--muted); margin:20px; }
+
+  .footer { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-top:30px; padding:20px 16px; background:var(--text); color:#cdd5de; font-size:14px; }
+  .footer h4 { color:#fff; margin-bottom:6px; }
+  .footer a { display:block; color:#cdd5de; text-decoration:none; margin:4px 0; }
+  .footer p { color:#cdd5de; }
+  .copy { grid-column:1 / -1; text-align:center; border-top:1px solid #33404d; padding-top:12px; font-size:13px; }
+</style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <img class="logo" id="logo" alt="logo">
+    <span class="brand-name" id="brandName"></span>
+    <button class="lang-btn" id="langBtn"></button>
+  </header>
+
+  <section class="hero" id="heroBox">
+  <h1 id="main">Professional X-Ray Services. Wherever You Are.</h1>
+  <p id="sub">Professional examinations in the comfort of your own home.</p>
+    <img id="heroImg" alt="hero">
+  </section>
+
+  <div id="offersBox">
+    <h2 class="section-title" id="offersTitle"></h2>
+    <div class="slider-wrap">
+      <button class="arrow prev" id="prevBtn">‹</button>
+      <div class="slider" id="sliderBox">
+        <div class="slides" id="slides"></div>
+      </div>
+      <button class="arrow next" id="nextBtn">›</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <h2 class="section-title" id="menuTitle"></h2>
+  <div id="productsBox"></div>
+
+  <h2 class="section-title" id="orderTitle"></h2>
+  <div class="summary" id="summary"></div>
+
+  <footer class="footer" id="footer"></footer>
+
+<script>
+  /* ============ الإعدادات — عدّل هنا ============ */
+  const RESTAURANT = {
+    name: { ar: "ON SCAN", en: "ON SCAN" },
+    logo: "https://www.dropbox.com/scl/fi/wcyneoqo0bosiagz0htqu/Untitled62_20261204190710.png?rlkey=81qh8rxjlls8ysayjr22s66jm&st=3f7hfv2n&raw=1",
+    whatsapp: "201117000151",
+    currency: { ar: "جنيه", en: "EGP" },
+    phones: ["+201117000151"],
+    address: { ar: "", en: "" },
+    supportHours: {
+      ar: "خدمة العملاء وحل المشكلات متاحة ٢٤ ساعه يوميا",
+      en: "Customer service and support are available 24 hours "
+    },
+    socials: [
+      { label: { ar: "فيسبوك", en: "Facebook" }, url: "https://www.facebook.com/share/1JnTqgeKb5/" }
+    ],
+    taxRate: 0
+  };
+
+  // رابط Web App من Apps Script (اللي بينتهي بـ /exec)
+  const SHEET_API = "https://script.google.com/macros/s/AKfycbyFAqPY4bBE-JN57OMNN0P77kVF91l3Om650VdYAeHVWFp62lf3yFQxzXDIV3G4T2pg/exec";
+
+  const HERO = {
+    image: "https://www.dropbox.com/scl/fi/3by1h3wyul8gcziy6u6eb/IMG_20261204_221249.png?rlkey=qrjgzerehmqbocle45yvk6za1&st=db23jbsq&raw=1"
+  };
+
+  /* ============ نصوص الواجهة ============ */
+  const T = {
+    ar: {
+      dir: "rtl", locale: "ar-EG", langBtn: "English",
+      offers: "العروض", menu:"", order: "طلبك",
+      loading: "جاري التحميل ...",
+      error: "تعذر التحميل حاول تاني بعد شوية",
+      emptyMenu: "لا توجد خدمات حالياً",
+      noSelection: "لم تختر أي عرض أو منتج بعد",
+      orderBtn: "اطلب",
+      offerPrefix: "عرض: ",
+      subtotal: "المجموع", tax: "الضريبة", total: "الإجمالي",
+      phones: "أرقام التليفون", follow: "تابعنا",
+      support: "خدمة العملاء وحل المشكلات",
+      chat: "💬 تواصل معنا على واتساب",
+      rights: "جميع الحقوق محفوظة",
+      msgHello: "مرحبا، عاوز أطلب",
+      msgName: "الاسم: (اكتب اسمك هنا)"
+    },
+    en: {
+      dir: "ltr", locale: "en-US", langBtn: "عربي",
+      offers: "Offers", menu: "", order: "Your order",
+      loading: "Loading ...",
+      error: "Couldn't load, please try again shortly",
+      emptyMenu: "No items available right now",
+      noSelection: "You haven't selected any offer or service yet",
+      orderBtn: "Order",
+      offerPrefix: "Offer: ",
+      subtotal: "Subtotal", tax: "Tax", total: "Total",
+      phones: "Phone numbers", follow: "Follow us",
+      support: "Customer service & support",
+      chat: "💬 Chat with us on WhatsApp",
+      rights: "All rights reserved",
+      msgHello: "Hello, I'd like to order",
+      msgName: "Name: (type your name here)"
+    }
+  };
+
+  const HELPERS_NOTE = null;
+
+  /* ============ الحالة ============ */
+  let lang = "ar";
+  let dataState = "loading"; // loading | ready | error
+  let OFFERS = [];
+  let PRODUCTS = [];
+  const offerQty = {};   // { id العرض: الكمية }
+  const productQty = {}; // { id المنتج: الكمية }
+  let current = 0;
+  let startX = 0;
+  let swiped = false;
+
+  /* ============ مساعدات ============ */
+  const $ = id => document.getElementById(id);
+  const t = key => T[lang][key];
+  const L = (obj, field) => (lang === "en" && obj[field + "_en"]) || obj[field];
+  const fmt = n => Number(n).toLocaleString(T[lang].locale);
+  const cur = () => RESTAURANT.currency[lang];
+
+  // صورة آمنة: لو فاضية أو بايظة تختفي والباقي يفضل ظاهر
+  function img(src, alt) {
+    if (!src || !String(src).trim() || String(src).startsWith("ضع-")) return "";
+    return `<img src="${src}" alt="${alt}" onerror="this.remove()">`;
+  }
+
+  /* ============ تحميل البيانات من الشيت ============ */
+  async function loadData() {
+    const res = await fetch(SHEET_API);
+    if (!res.ok) throw new Error("فشل تحميل البيانات");
+    const data = await res.json();
+
+    OFFERS = (data.offers || []).map(o => ({
+      id: String(o.id),
+      title: o.title, title_en: o.title_en || "",
+      desc: o.desc, desc_en: o.desc_en || "",
+      price: Number(o.price),
+      image: o.image
+    }));
+
+    PRODUCTS = (data.products || []).map(p => ({
+      id: String(p.id),
+      name: p.name, name_en: p.name_en || "",
+      ingredients: p.ingredients, ingredients_en: p.ingredients_en || "",
+      price: Number(p.price),
+      image: p.image
+    }));
+  }
+
+  /* ============ اللوجو والهيرو ============ */
+  function fillMedia() {
+    const logo = $("logo");
+    if (RESTAURANT.logo) {
+      logo.onerror = () => logo.remove();
+      logo.src = RESTAURANT.logo;
+    } else {
+      logo.remove();
+    }
+
+    const hero = $("heroImg");
+    if (HERO.image) {
+      hero.onerror = () => $("heroBox").remove();
+      hero.src = HERO.image;
+    } else {
+      $("heroBox").remove();
+    }
+  }
+
+  /* ============ السلايدر ============ */
+  function offerCard(o) {
+    const n = offerQty[o.id] || 0;
+    return `
+      <div class="slide" dir="${t("dir")}">
+        <div class="offer-card ${n ? "selected" : ""}" data-id="${o.id}">
+          <div class="check"></div>
+          ${img(o.image, L(o, "title"))}
+          <div class="info">
+            <h3>${L(o, "title")}</h3>
+            <p>${L(o, "desc")}</p>
+            <div class="offer-price">${fmt(o.price)} ${cur()}</div>
+            <div class="qty">
+              <button class="qty-btn" data-act="minus">−</button>
+              <span class="qty-num">${n}</span>
+              <button class="qty-btn" data-act="plus">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderOffers() {
+    const box = $("offersBox");
+    if (!OFFERS.length) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "";
+    $("offersTitle").textContent = t("offers");
+    $("slides").innerHTML = OFFERS.map(offerCard).join("");
+    $("dots").innerHTML = OFFERS.map((_, i) => `<button class="dot" data-i="${i}"></button>`).join("");
+    goTo(current);
+  }
+
+  function goTo(i) {
+    if (!OFFERS.length) return;
+    current = (i + OFFERS.length) % OFFERS.length;
+    $("slides").style.transform = `translateX(${-current * 100}%)`;
+    document.querySelectorAll(".dot").forEach((d, idx) => d.classList.toggle("active", idx === current));
+  }
+
+  $("prevBtn").addEventListener("click", () => goTo(current - 1));
+  $("nextBtn").addEventListener("click", () => goTo(current + 1));
+  $("dots").addEventListener("click", e => {
+    if (e.target.dataset.i !== undefined) goTo(+e.target.dataset.i);
+  });
+
+  // السحب باللمس
+  $("sliderBox").addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    swiped = false;
+  }, { passive: true });
+
+  $("sliderBox").addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) {
+      swiped = true;
+      goTo(dx < 0 ? current + 1 : current - 1);
+    }
+  });
+
+  /* ============ المنتجات ============ */
+  function productCard(p) {
+    const n = productQty[p.id] || 0;
+    return `
+      <div class="product ${n ? "selected" : ""}" data-key="${p.id}">
+        <div class="check"></div>
+        ${img(p.image, L(p, "name"))}
+        <div class="body">
+          <h3>${L(p, "name")}</h3>
+          <p class="ingredients">${L(p, "ingredients")}</p>
+          <div class="price">${fmt(p.price)} ${cur()}</div>
+          <div class="qty">
+            <button class="qty-btn" data-act="minus">−</button>
+            <span class="qty-num">${n}</span>
+            <button class="qty-btn" data-act="plus">+</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderProducts() {
+    const box = $("productsBox");
+    if (dataState === "loading") {
+      box.innerHTML = `<p class="msg">${t("loading")}</p>`;
+      return;
+    }
+    if (dataState === "error") {
+      box.innerHTML = `<p class="msg">${t("error")}</p>`;
+      return;
+    }
+    box.innerHTML = PRODUCTS.length
+      ? PRODUCTS.map(productCard).join("")
+      : `<p class="msg">${t("emptyMenu")}</p>`;
+  }
+
+  /* ============ الأحداث ============ */
+  $("slides").addEventListener("click", e => {
+    const card = e.target.closest(".offer-card");
+    if (!card) return;
+    if (swiped) { swiped = false; return; }
+    const id = card.dataset.id;
+    const btn = e.target.closest(".qty-btn");
+    if (btn) changeQty(offerQty, id, btn.dataset.act === "plus" ? 1 : -1);
+    else toggleCard(offerQty, id);
+  });
+
+  $("productsBox").addEventListener("click", e => {
+    const card = e.target.closest(".product");
+    if (!card) return;
+    const id = card.dataset.key;
+    const btn = e.target.closest(".qty-btn");
+    if (btn) changeQty(productQty, id, btn.dataset.act === "plus" ? 1 : -1);
+    else toggleCard(productQty, id);
+  });
+
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    applyLang();
+  });
+
+  function changeQty(map, key, delta) {
+    const n = (map[key] || 0) + delta;
+    if (n < 1) delete map[key];
+    else map[key] = n;
+    refreshCards();
+  }
+
+  function toggleCard(map, key) {
+    if (map[key]) delete map[key];
+    else map[key] = 1;
+    refreshCards();
+  }
+
+  /* ============ تحديث الكروت والملخص ============ */
+  function refreshCards() {
+    document.querySelectorAll(".offer-card").forEach(card => {
+      const n = offerQty[card.dataset.id] || 0;
+      card.classList.toggle("selected", n > 0);
+      card.querySelector(".qty-num").textContent = n;
+    });
+
+    document.querySelectorAll(".product").forEach(card => {
+      const n = productQty[card.dataset.key] || 0;
+      card.classList.toggle("selected", n > 0);
+      card.querySelector(".qty-num").textContent = n;
+    });
+
+    renderSummary();
+  }
+
+  /* ============ الملخص والطلب ============ */
+  function renderSummary() {
+    const box = $("summary");
+    const items = [
+      ...OFFERS.map(o => ({ name: t("offerPrefix") + L(o, "title"), unit: o.price, qty: offerQty[o.id] || 0 })),
+      ...PRODUCTS.map(p => ({ name: L(p, "name"), unit: p.price, qty: productQty[p.id] || 0 }))
+    ].filter(it => it.qty > 0);
+
+    if (!items.length) {
+      box.innerHTML = `
+        <p class="empty">${t("noSelection")}</p>
+        <button class="order-btn" disabled>${t("orderBtn")}</button>`;
+      return;
+    }
+
+    const subtotal = items.reduce((s, it) => s + it.unit * it.qty, 0);
+    const tax = Math.round(subtotal * RESTAURANT.taxRate);
+    const total = subtotal + tax;
+
+    box.innerHTML = `
+      ${items.map(it => `
+        <div class="line">
+          <span>${it.name} × ${it.qty}</span>
+          <span>${fmt(it.unit * it.qty)} ${cur()}</span>
+        </div>`).join("")}
+      <div class="totals">
+        <div class="line"><span>${t("subtotal")}</span><span>${fmt(subtotal)} ${cur()}</span></div>
+        ${RESTAURANT.taxRate > 0
+          ? `<div class="line"><span>${t("tax")}</span><span>${fmt(tax)} ${cur()}</span></div>`
+          : ""}
+        <div class="line grand"><span>${t("total")}</span><span>${fmt(total)} ${cur()}</span></div>
+      </div>
+      <button class="order-btn" id="orderBtn">${t("orderBtn")}</button>`;
+
+    $("orderBtn").addEventListener("click", () => sendOrder(items, subtotal, tax, total));
+  }
+
+  function sendOrder(items, subtotal, tax, total) {
+    const lines = items.map((it, i) =>
+      `${i + 1}- ${it.name} × ${it.qty} : ${it.unit * it.qty} ${cur()}`
+    );
+
+    const parts = [
+      t("msgHello"),
+      "الاسم: (اكتب اسمك هنا)",
+      "اللوكيشن :(اكتب اللوكيشن هنا)",
+      ...lines,
+      "",
+      `المجموع: ${total} ${cur()}`
+    ];
+    if (RESTAURANT.taxRate > 0) parts.push(`${t("tax")}: ${tax} ${cur()}`);
+    parts.push(`${t("total")}: ${total} ${cur()}`);
+
+    window.location.href = `https://wa.me/${RESTAURANT.whatsapp}?text=${encodeURIComponent(parts.join("\n"))}`;
+  }
+
+  /* ============ الفوتر ============ */
+  function renderFooter() {
+    const addr = RESTAURANT.address[lang];
+    const socials = RESTAURANT.socials.filter(s => !s.url.includes("ضع-"));
+
+    $("footer").innerHTML = `
+      <div class="block">
+        <h4>${RESTAURANT.name[lang]}</h4>
+        ${addr ? `<p>📍 ${addr}</p>` : ""}
+      </div>
+      <div class="block">
+        <h4>${t("phones")}</h4>
+        ${RESTAURANT.phones.map(ph => `<a href="tel:${ph}">📞 ${ph}</a>`).join("")}
+      </div>
+      ${socials.length ? `
+      <div class="block">
+        <h4>${t("follow")}</h4>
+        ${socials.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.label[lang]}</a>`).join("")}
+      </div>` : ""}
+      <div class="block">
+        <h4>${t("support")}</h4>
+        <p>${RESTAURANT.supportHours[lang]}</p>
+        <a href="https://wa.me/${RESTAURANT.whatsapp}" target="_blank" rel="noopener">${t("chat")}</a>
+      </div>
+      <div class="copy">© ${new Date().getFullYear()} ${RESTAURANT.name[lang]} - ${t("rights")}</div>
+    `;
+  }
+
+  /* ============ تطبيق اللغة ============ */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = t("dir");
+    document.title = RESTAURANT.name[lang];
+    $("brandName").textContent = RESTAURANT.name[lang];
+    $("langBtn").textContent = t("langBtn");
+    $("menuTitle").textContent = t("menu");
+    $("orderTitle").textContent = t("order");
+    renderOffers();
+    renderProducts();
+    renderSummary();
+    renderFooter();
+  }
+
+  /* ============ التشغيل ============ */
+  async function init() {
+    fillMedia();
+    applyLang();
+
+    try {
+      await loadData();
+      dataState = "ready";
+    } catch (err) {
+      console.error(err);
+      dataState = "error";
+    }
+
+    applyLang();
+  }
+
+  init();
+</script>
+</body>
+</html>
